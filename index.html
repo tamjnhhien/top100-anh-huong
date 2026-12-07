@@ -238,9 +238,16 @@
                         // Stop observing once we start loading for this element
                         observer.unobserve(container);
 
-                        // Ảnh chỉ định riêng (trường img trong mảng people) được ưu tiên trước Wikipedia
+                        // Ảnh chỉ định riêng (trường img trong mảng people) được thử trước;
+                        // nếu không tải được thì quay về cách cũ: thumbnail Wikipedia, rồi chữ viết tắt
                         const custom = (people.find(p => p.enName === enName) || {}).img;
-                        const wikiImageUrl = custom || await fetchWikiImage(enName);
+                        const customOk = custom && await new Promise(res => {
+                            const t = new Image();
+                            t.onload = () => res(t.naturalWidth > 0);
+                            t.onerror = () => res(false);
+                            t.src = custom;
+                        });
+                        const wikiImageUrl = customOk ? custom : await fetchWikiImage(enName);
                         
                         // Set the source to wiki image or fallback
                         img.src = wikiImageUrl || fallback;
