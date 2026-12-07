@@ -145,6 +145,7 @@ article h1{font-size:clamp(32px,5vw,48px);max-width:none}
 .listen{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 24px;background:var(--soft)}
 .listen h4{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:600}
 .listen audio{width:100%;display:block}
+.wk{margin:-8px 0 22px;font-size:15px}.wk a{color:var(--focus);font-weight:600}
 .markbig{display:flex;justify-content:center;margin-top:36px}
 .markbig .mark{font-size:16px;padding:12px 22px;min-height:52px}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:9;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;padding:12px 18px;min-height:48px;box-shadow:0 4px 14px #0004;cursor:pointer}
@@ -357,6 +358,7 @@ function open(id){
   <div class="facts"><span><span class="tg ${tk(p.tier)}">${esc(p.tier)}</span></span><span>Năm: <b>${esc(p.years)}</b></span><span>Nơi: <b>${esc(p.place)}</b></span><span>Lĩnh vực: <b>${esc(GROUPS[p.group][0])}</b></span>${p.field?`<span>Ngành đại diện: <b>${esc(p.field)}</b></span>`:''}<span><b>${p.min} phút</b> đọc</span></div>
   <p class="tag">${esc(p.tagline)}</p>
   ${AUDIO[p.id]?`<div class="listen"><h4>Nghe bài đọc · giọng Thiện Minh (VieNeu-TTS) · ${AUDIO[p.id]} phút</h4><audio controls preload="none" src="audio/${esc(p.id)}.mp3"></audio></div>`:''}
+  ${p.wiki?`<p class="wk"><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.wiki)}" target="_blank" rel="noopener">Xem ảnh và tư liệu trên Wikipedia ↗</a></p>`:''}
   <div class="why"><h4>${p.tier==='O'?'Vì sao được chọn cho bậc O':'Vì sao xếp bậc '+esc(p.tier)}</h4><p>${esc(p.why)}</p></div>
   <div class="keys"><h4>Ba điều cần nhớ</h4><ul>${p.key.map(k=>`<li>${esc(k)}</li>`).join('')}</ul></div>
   <div class="tline"><h4>Dấu mốc</h4><ol>${p.timeline.map(([a,b])=>`<li><time>${esc(a)}</time><span>${esc(b)}</span></li>`).join('')}</ol></div>
