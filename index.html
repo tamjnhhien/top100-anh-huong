@@ -301,8 +301,8 @@
     </div>
     <script>
     // ===== Tóm tắt, sắp xếp, nhóm theo bậc (không đụng tới phần ảnh ở trên) =====
-    const TIERS = {S:['Thay đổi nền văn minh','bg-amber-400 text-gray-900'],A:['Định hình nhiều thế kỷ','bg-rose-500'],B:['Biến đổi cả một lĩnh vực','bg-violet-500'],C:['Dấu ấn sâu, lâu dài','bg-sky-500'],D:['Định hình một thời đại','bg-emerald-500'],E:['Biểu tượng văn hóa bền vững','bg-teal-600'],O:['Ngoài top 100 · ngành còn thiếu','bg-stone-500']};
-    const TIER_ORDER = ['S','A','B','C','D','E','O'];
+    const TIERS = {S:['Thay đổi nền văn minh','bg-amber-400 text-gray-900'],A:['Định hình nhiều thế kỷ','bg-rose-500'],B:['Biến đổi cả một lĩnh vực','bg-violet-500'],C:['Dấu ấn sâu, lâu dài','bg-sky-500'],D:['Định hình một thời đại','bg-emerald-500'],E:['Biểu tượng văn hóa bền vững','bg-teal-600'],P:['Ngoài danh sách Hart','bg-fuchsia-600'],O:['Ngoài top 100 · ngành còn thiếu','bg-stone-500']};
+    const TIER_ORDER = ['S','A','B','C','D','E','P','O'];
     const GROUPS = {tongiao:'Tôn giáo & tâm linh',tutuong:'Triết học & tư tưởng',khoahoc:'Khoa học & toán học',congnghe:'Phát minh & công nghệ',lanhdao:'Lãnh đạo & đế chế',xahoi:'Nhân quyền & xã hội',khampha:'Khám phá địa lý',nghethuat:'Nghệ thuật & văn học',doisong:'Đời sống, thể thao & giải trí'};
     const AUDIO = {aristotle:1,buddha:1,confucius:1,darwin:1,einstein:1,gutenberg:1,jesus:1,marx:1,muhammad:1,newton:1};
     const ALIAS = {'gautama buddha':'the buddha'};
@@ -313,10 +313,12 @@
     function tierBadge(t){ return t ? `<span class="inline-flex items-center justify-center w-7 h-7 rounded-md font-bold text-sm text-white ${TIERS[t][1]}">${t}</span>` : `<span class="text-xs text-gray-500">Chưa có bài</span>`; }
 
     function attach(data){
-        const map = {}; data.forEach(d => map[norm(d.wiki)] = d);
+        const map = {}; data.forEach(d => { map[norm(d.wiki)] = d; if (d.hart) map[norm(d.hart)] = d; });
         const cards = [...document.getElementById('grid-container').children];
+        const used = new Set();
         items = people.map((p,i) => {
             const d = map[ALIAS[norm(p.enName)] || norm(p.enName)] || null;
+            if (d) used.add(d.id);
             const el = cards[i];
             const body = el.querySelector('.p-5');
             const meta = document.createElement('div');
@@ -325,14 +327,32 @@
             body.appendChild(meta);
             if (d) { el.classList.add('cursor-pointer'); el.addEventListener('click', () => location.hash = d.id); byId[d.id] = d; }
             else el.classList.add('opacity-60');
-            return {p, d, el};
+            return {p, d, el, t: d && d.tier};
+        });
+        // Người của trang nhưng không có trong danh sách Hart: bậc O giữ O, còn lại vào nhóm P
+        data.filter(d => !used.has(d.id)).forEach((d,i) => {
+            const t = d.tier === 'O' ? 'O' : 'P';
+            const el = document.createElement('div');
+            el.className = 'bg-gray-800 rounded-xl overflow-hidden shadow-lg transition-all duration-300 card-hover border border-gray-700 flex flex-col h-full cursor-pointer';
+            el.innerHTML = `
+                <div class="relative w-full pt-[100%] bg-gray-700">
+                    <div class="absolute inset-0 flex items-center justify-center text-5xl font-bold text-gray-400 tracking-wide">${esc(d.mono)}</div>
+                </div>
+                <div class="p-5 flex-grow flex flex-col">
+                    <h2 class="text-xl font-bold text-white mb-2 leading-tight">${esc(d.name)}</h2>
+                    <p class="text-gray-400 text-sm flex-grow line-clamp-3">${esc(d.field || d.tagline)}</p>
+                    <div class="mt-3 flex items-center gap-2 text-xs text-gray-400">${tierBadge(t)}${t==='P' ? `<span>gốc ${d.tier}</span>` : ''}<span>${esc(d.years)}</span><span class="ml-auto">${d.min} phút đọc</span></div>
+                </div>`;
+            el.addEventListener('click', () => location.hash = d.id);
+            byId[d.id] = d;
+            items.push({p: {rank: 1000 + i, name: d.name, enName: d.orig}, d, el, t});
         });
         render();
         openFromHash();
     }
 
     function sorter(k){
-        const tr = x => x.d ? TIER_ORDER.indexOf(x.d.tier) : 99;
+        const tr = x => x.t ? TIER_ORDER.indexOf(x.t) : 99;
         return {
             hart: (a,b) => a.p.rank - b.p.rank,
             tier: (a,b) => tr(a)-tr(b) || a.p.rank-b.p.rank,
@@ -349,10 +369,11 @@
         const gridCls = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6';
         const list = items.slice().sort(sorter(s));
         items.forEach(x => x.el.style.display = (!q || norm(x.p.name+' '+x.p.enName).includes(q)) ? '' : 'none');
-        document.getElementById('count').textContent = `${items.filter(x=>x.d).length}/100 người có bài tóm tắt`;
+        const inHart = items.filter(x => x.p.rank <= 100);
+        document.getElementById('count').textContent = `${inHart.filter(x=>x.d).length}/100 người Hart có bài · thêm ${items.length - inHart.length} người ngoài danh sách`;
         if (g === 'none') { box.className = gridCls; list.forEach(x => box.appendChild(x.el)); return; }
         box.className = 'space-y-12';
-        const keyOf = x => !x.d ? '_' : (g==='tier' ? x.d.tier : x.d.group);
+        const keyOf = x => !x.d ? '_' : (g==='tier' ? x.t : x.d.group);
         const order = g==='tier' ? [...TIER_ORDER,'_'] : [...Object.keys(GROUPS),'_'];
         const label = k => k==='_' ? ['Chưa có bài tóm tắt','Có trong danh sách Hart nhưng chưa có bài trên trang này'] : (g==='tier' ? [`Bậc ${k}`, TIERS[k][0]] : [GROUPS[k], '']);
         const sections = order.map(k => {
@@ -367,9 +388,9 @@
     }
 
     function openReader(d){
-        const T = TIERS[d.tier];
+        const it = items.find(x => x.d === d), t = (it && it.t) || d.tier, T = TIERS[t];
         document.getElementById('readerBody').innerHTML = `
-            <div class="flex items-center gap-3 text-sm text-gray-400 mb-2">${tierBadge(d.tier)}<span>${esc(T[0])}</span><span>·</span><span>${esc(GROUPS[d.group]||d.field||'')}</span><span class="ml-auto">${d.min} phút đọc</span></div>
+            <div class="flex items-center gap-3 text-sm text-gray-400 mb-2">${tierBadge(t)}<span>${esc(T[0])}${t==='P' ? ` · bậc gốc ${d.tier}` : ''}</span><span>·</span><span>${esc(GROUPS[d.group]||d.field||'')}</span><span class="ml-auto">${d.min} phút đọc</span></div>
             <h2 class="text-3xl sm:text-4xl font-bold text-white">${esc(d.name)}</h2>
             <p class="text-gray-400 mt-1">${esc(d.orig)} · ${esc(d.years)} · ${esc(d.place)}</p>
             <p class="text-lg text-gray-200 mt-5 italic">${esc(d.tagline)}</p>
