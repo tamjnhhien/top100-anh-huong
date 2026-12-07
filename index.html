@@ -71,7 +71,7 @@
             { rank: 1, name: "Muhammad", enName: "Muhammad", desc: "Người sáng lập đạo Hồi" },
             { rank: 2, name: "Isaac Newton", enName: "Isaac Newton", desc: "Nhà vật lý, toán học" },
             { rank: 3, name: "Chúa Giê-su", enName: "Jesus", desc: "Người sáng lập Cơ Đốc giáo" },
-            { rank: 4, name: "Phật Thích Ca Mâu Ni", enName: "Gautama Buddha", desc: "Người sáng lập Phật giáo" },
+            { rank: 4, name: "Phật Thích Ca Mâu Ni", enName: "Gautama Buddha", desc: "Người sáng lập Phật giáo", img: "http://localhost/a" },
             { rank: 5, name: "Khổng Tử", enName: "Confucius", desc: "Nhà triết học, sáng lập Nho giáo" },
             { rank: 6, name: "Sứ đồ Phao-lô", enName: "Paul the Apostle", desc: "Người truyền bá Cơ Đốc giáo" },
             { rank: 7, name: "Thái Luân", enName: "Cai Lun", desc: "Người phát minh ra giấy" },
@@ -149,7 +149,7 @@
             { rank: 79, name: "Niccolò Machiavelli", enName: "Niccolò Machiavelli", desc: "Nhà ngoại giao" },
             { rank: 80, name: "Thomas Malthus", enName: "Thomas Robert Malthus", desc: "Nhà kinh tế học" },
             { rank: 81, name: "John F. Kennedy", enName: "John F. Kennedy", desc: "Tổng thống thứ 35 của Hoa Kỳ" },
-            { rank: 82, name: "Gregory Pincus", enName: "Gregory Pincus", desc: "Người đồng phát minh thuốc tránh thai" },
+            { rank: 82, name: "Gregory Pincus", enName: "Gregory Pincus", desc: "Người đồng phát minh thuốc tránh thai", img: "http://localhost/b" },
             { rank: 83, name: "Mani", enName: "Mani (prophet)", desc: "Người sáng lập Đạo Mani" },
             { rank: 84, name: "Vladimir Lenin", enName: "Vladimir Lenin", desc: "Lãnh tụ Cách mạng Tháng Mười Nga" },
             { rank: 85, name: "Tùy Văn Đế", enName: "Emperor Wen of Sui", desc: "Hoàng đế sáng lập nhà Tùy" },
@@ -238,7 +238,9 @@
                         // Stop observing once we start loading for this element
                         observer.unobserve(container);
 
-                        const wikiImageUrl = await fetchWikiImage(enName);
+                        // Ảnh chỉ định riêng (trường img trong mảng people) được ưu tiên trước Wikipedia
+                        const custom = (people.find(p => p.enName === enName) || {}).img;
+                        const wikiImageUrl = custom || await fetchWikiImage(enName);
                         
                         // Set the source to wiki image or fallback
                         img.src = wikiImageUrl || fallback;
