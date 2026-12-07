@@ -199,9 +199,14 @@
         }
 
         // Fetch image from Wikipedia API
+        // enName có thể là tên bài ("Gregory Pincus") hoặc nguyên link API (https://…/w/api.php?…)
         async function fetchWikiImage(enName) {
             try {
-                const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(enName)}&prop=pageimages&format=json&pithumbsize=300&origin=*`;
+                let url = enName.includes('/w/api.php')
+                    ? enName
+                    : `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(enName)}&prop=pageimages&format=json&pithumbsize=300&origin=*`;
+                // redirects=1: đi theo trang chuyển hướng (vd "Gautama Buddha" → "The Buddha")
+                if (!url.includes('redirects=')) url += '&redirects=1';
                 const response = await fetch(url);
                 const data = await response.json();
                 const pages = data.query.pages;
@@ -241,13 +246,15 @@
                         // Ảnh chỉ định riêng (trường img trong mảng people) được thử trước;
                         // nếu không tải được thì quay về cách cũ: thumbnail Wikipedia, rồi chữ viết tắt
                         const custom = (people.find(p => p.enName === enName) || {}).img;
-                        const customOk = custom && await new Promise(res => {
+                        // img là link API Wikipedia → đọc JSON lấy thumbnail; còn lại coi là link ảnh trực tiếp
+                        const customApi = custom && custom.includes('/w/api.php') ? await fetchWikiImage(custom) : null;
+                        const customOk = custom && !custom.includes('/w/api.php') && await new Promise(res => {
                             const t = new Image();
                             t.onload = () => res(t.naturalWidth > 0);
                             t.onerror = () => res(false);
                             t.src = custom;
                         });
-                        const wikiImageUrl = customOk ? custom : await fetchWikiImage(enName);
+                        const wikiImageUrl = customApi || (customOk ? custom : await fetchWikiImage(enName));
                         
                         // Set the source to wiki image or fallback
                         img.src = wikiImageUrl || fallback;
