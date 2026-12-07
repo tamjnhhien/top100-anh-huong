@@ -57,6 +57,10 @@
                     <option value="min">Thời lượng đọc (ngắn → dài)</option>
                 </select></label>
             <input id="q" type="search" placeholder="Tìm tên…" class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 flex-1 min-w-[10rem]">
+            <select id="readFilter" class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm">
+                <option value="all">Tất cả</option><option value="unread">Chưa đọc</option><option value="read">Đã đọc</option>
+            </select>
+            <button id="todoBtn" type="button" class="bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg px-3 py-2 font-semibold">☑ Danh sách đọc <span id="todoCount"></span></button>
             <span id="count" class="text-gray-500"></span>
         </div>
 
@@ -405,6 +409,7 @@
             byId[d.id] = d;
             items.push({p: {rank: 1000 + i, name: d.name, enName: d.orig}, d, el, t});
         });
+        decorateRead();
         render();
         openFromHash();
     }
@@ -426,7 +431,8 @@
         const box = document.getElementById('grid-container');
         const gridCls = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6';
         const list = items.slice().sort(sorter(s));
-        items.forEach(x => x.el.style.display = (!q || norm(x.p.name+' '+x.p.enName).includes(q)) ? '' : 'none');
+        const rf = document.getElementById('readFilter').value;
+        items.forEach(x => x.el.style.display = ((!q || norm(x.p.name+' '+x.p.enName).includes(q)) && (rf === 'all' || (x.d && (rf === 'read') === !!readAt[x.d.id]))) ? '' : 'none');
         const inHart = items.filter(x => x.p.rank <= 100);
         document.getElementById('count').textContent = `${inHart.filter(x=>x.d).length}/100 người Hart có bài · thêm ${items.length - inHart.length} người ngoài danh sách`;
         if (g === 'none') { box.className = gridCls; list.forEach(x => box.appendChild(x.el)); return; }
@@ -452,6 +458,7 @@
             <h2 class="text-3xl sm:text-4xl font-bold text-white">${esc(d.name)}</h2>
             <p class="text-gray-400 mt-1">${esc(d.orig)} · ${esc(d.years)} · ${esc(d.place)}</p>
             <p class="text-lg text-gray-200 mt-5 italic">${esc(d.tagline)}</p>
+            <button type="button" class="readToggle" data-id="${d.id}"></button>
             ${AUDIO[d.id] ? `<audio controls preload="none" class="w-full mt-5" src="audio/${d.id}.mp3"></audio>` : ''}
             <div class="mt-6 p-5 rounded-xl bg-gray-900/60 border border-gray-700"><h3 class="font-semibold text-white mb-2">Vì sao xếp bậc ${d.tier}</h3><p class="text-gray-300">${esc(d.why)}</p></div>
             <h3 class="font-semibold text-white mt-6 mb-2">Điểm chính</h3>
@@ -459,14 +466,16 @@
             ${d.sections.map(s=>`<h3 class="text-xl font-semibold text-white mt-8 mb-3">${esc(s.h)}</h3>${s.p.map(t=>`<p class="text-gray-300 mb-3">${esc(t)}</p>`).join('')}`).join('')}
             <h3 class="text-xl font-semibold text-white mt-8 mb-3">Dòng thời gian</h3>
             <ol class="border-l border-gray-600 pl-5 space-y-3">${d.timeline.map(([y,t])=>`<li><span class="font-semibold text-amber-300">${esc(y)}</span> <span class="text-gray-300">— ${esc(t)}</span></li>`).join('')}</ol>
-            ${d.wiki ? `<p class="mt-8"><a class="text-sky-400 hover:underline" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/${encodeURIComponent(d.wiki)}">Đọc thêm trên Wikipedia ↗</a></p>` : ''}`;
+            ${d.wiki ? `<p class="mt-8"><a class="text-sky-400 hover:underline" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/${encodeURIComponent(d.wiki)}">Đọc thêm trên Wikipedia ↗</a></p>` : ''}
+            <button type="button" class="readToggle" data-id="${d.id}"></button>`;
+        document.querySelectorAll('.readToggle').forEach(btn => setToggle(btn, btn.dataset.id));
         document.getElementById('reader').classList.remove('hidden');
         document.getElementById('readerBox').scrollTop = 0;
         document.body.style.overflow = 'hidden';
     }
     function closeReader(){ if (location.hash) history.pushState('', '', location.pathname + location.search); hideReader(); }
-    function hideReader(){ const r=document.getElementById('reader'); r.querySelectorAll('audio').forEach(a=>a.pause()); r.classList.add('hidden'); document.body.style.overflow=''; }
-    function openFromHash(){ const d = byId[location.hash.slice(1)]; d ? openReader(d) : hideReader(); }
+    function hideReader(){ hideTodo(); const r=document.getElementById('reader'); r.querySelectorAll('audio').forEach(a=>a.pause()); r.classList.add('hidden'); document.body.style.overflow=''; }
+    function openFromHash(){ const h = location.hash.slice(1); if (h === 'reading-list') { hideReader(); openTodo(); return; } const d = byId[h]; if (d) { hideTodo(); openReader(d); } else hideReader(); }
 
     document.addEventListener('DOMContentLoaded', () => {
         ['groupBy','sortBy'].forEach(id => document.getElementById(id).addEventListener('change', render));
@@ -477,6 +486,124 @@
         window.addEventListener('hashchange', openFromHash);
         fetch('people.json').then(r => r.json()).then(attach)
             .catch(() => { document.getElementById('count').textContent = 'Không tải được people.json (mở qua máy chủ web, không mở trực tiếp file).'; });
+    });
+    </script>
+    <div id="todo" class="fixed inset-0 z-50 hidden">
+        <div id="todoBg" class="absolute inset-0 bg-black/70"></div>
+        <article id="todoBox" class="relative max-w-3xl mx-auto my-0 sm:my-8 bg-gray-800 sm:rounded-2xl border border-gray-700 shadow-2xl h-full sm:h-[calc(100%-4rem)] overflow-y-auto">
+            <button id="todoClose" aria-label="Đóng" class="sticky top-3 float-right mr-3 mt-3 w-10 h-10 rounded-full bg-gray-700 hover:bg-gray-600 text-xl z-10">×</button>
+            <div id="todoBody" class="p-6 sm:p-10"></div>
+        </article>
+    </div>
+    <script>
+    // ===== Danh sách đọc: đánh dấu đã đọc (lưu trên trình duyệt của từng máy) =====
+    const RKEY = 'top100-read';
+    let readAt = {}; try { readAt = JSON.parse(localStorage.getItem(RKEY) || '{}') || {}; } catch (e) {}
+    let todoFilter = 'unread';
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+    const fmtDate = s => s ? s.split('-').reverse().join('/') : '';
+    const readable = () => items.filter(x => x.d);
+    const tierOf = x => x.t || x.d.tier;
+    const readOrder = () => readable().slice().sort((a,b) => TIER_ORDER.indexOf(tierOf(a)) - TIER_ORDER.indexOf(tierOf(b)) || a.p.rank - b.p.rank);
+
+    function saveRead(){ try { localStorage.setItem(RKEY, JSON.stringify(readAt)); } catch (e) {} refreshRead(); }
+    function toggleRead(id){ if (readAt[id]) delete readAt[id]; else readAt[id] = today(); saveRead(); }
+
+    function decorateRead(){
+        readable().forEach(x => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.addEventListener('click', e => { e.stopPropagation(); toggleRead(x.d.id); });
+            x.el.firstElementChild.appendChild(b);
+            x.rb = b;
+        });
+        refreshRead();
+    }
+
+    function refreshRead(){
+        const all = readable(), done = all.filter(x => readAt[x.d.id]).length;
+        all.forEach(x => {
+            const r = !!readAt[x.d.id];
+            x.rb.className = 'absolute top-3 right-3 z-10 w-10 h-10 rounded-full border-2 border-gray-800 shadow-md font-bold text-lg flex items-center justify-center ' + (r ? 'bg-emerald-500 text-white' : 'bg-gray-900/70 text-gray-400 hover:text-white');
+            x.rb.textContent = r ? '✓' : '○';
+            x.rb.title = r ? `Đã đọc ${fmtDate(readAt[x.d.id])} – bấm để bỏ đánh dấu` : 'Đánh dấu đã đọc';
+        });
+        const c = document.getElementById('todoCount'); if (c) c.textContent = `${done}/${all.length}`;
+        document.querySelectorAll('.readToggle').forEach(btn => setToggle(btn, btn.dataset.id));
+        if (!document.getElementById('todo').classList.contains('hidden')) renderTodo();
+        if (document.getElementById('readFilter').value !== 'all') render();
+    }
+
+    function setToggle(btn, id){
+        const r = !!readAt[id];
+        btn.className = 'readToggle mt-5 px-4 py-2 rounded-lg font-semibold ' + (r ? 'bg-emerald-600 text-white' : 'bg-gray-700 text-gray-100 hover:bg-gray-600');
+        btn.textContent = r ? `✓ Đã đọc (${fmtDate(readAt[id])}) – bấm để bỏ` : '○ Đánh dấu đã đọc';
+    }
+
+    function renderTodo(){
+        const all = readOrder(), done = all.filter(x => readAt[x.d.id]);
+        const next = all.find(x => !readAt[x.d.id]);
+        const pct = Math.round(done.length / all.length * 100);
+        const tiers = TIER_ORDER.map(t => { const its = all.filter(x => tierOf(x) === t); return its.length ? {t, n: its.length, r: its.filter(x => readAt[x.d.id]).length} : null; }).filter(Boolean);
+        const show = all.filter(x => todoFilter === 'all' || (todoFilter === 'read') === !!readAt[x.d.id]);
+        const fb = (k, l) => `<button data-f="${k}" class="todoF px-3 py-1.5 rounded-lg text-sm ${todoFilter===k ? 'bg-sky-600 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}">${l}</button>`;
+        document.getElementById('todoBody').innerHTML = `
+            <h2 class="text-3xl font-bold text-white">Danh sách đọc</h2>
+            <p class="text-gray-400 mt-1">${done.length}/${all.length} bài đã đọc · ${pct}%</p>
+            <div class="h-2 bg-gray-700 rounded-full mt-3 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>
+            ${next ? `<button data-open="${next.d.id}" class="w-full text-left mt-6 p-5 rounded-xl bg-gray-900/60 border border-gray-700 hover:border-sky-500">
+                <div class="text-xs uppercase tracking-wide text-sky-400 mb-1">Đọc tiếp theo</div>
+                <div class="flex items-center gap-3">${tierBadge(tierOf(next))}<span class="text-xl font-semibold text-white">${esc(next.d.name)}</span><span class="ml-auto text-sm text-gray-400">${next.d.min} phút</span></div>
+                <p class="text-gray-400 text-sm mt-2">${esc(next.d.tagline)}</p></button>` : `<p class="mt-6 p-5 rounded-xl bg-emerald-900/40 text-emerald-300">Bạn đã đọc hết ${all.length} bài 🎉</p>`}
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">${tiers.map(o => `<div class="p-3 rounded-lg bg-gray-900/60 border border-gray-700"><div class="flex items-center gap-2">${tierBadge(o.t)}<span class="text-sm text-gray-300">${o.r}/${o.n}</span></div><div class="h-1.5 bg-gray-700 rounded-full mt-2 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${Math.round(o.r/o.n*100)}%"></div></div></div>`).join('')}</div>
+            <div class="flex flex-wrap gap-2 mt-6">${fb('unread','Chưa đọc')}${fb('read','Đã đọc')}${fb('all','Tất cả')}</div>
+            <ul class="mt-4 divide-y divide-gray-700">${show.map(x => { const r = readAt[x.d.id]; return `
+                <li class="flex items-center gap-3 py-2.5">
+                    <input type="checkbox" data-id="${x.d.id}" ${r ? 'checked' : ''} class="todoChk w-5 h-5 accent-emerald-500 shrink-0">
+                    ${tierBadge(tierOf(x))}
+                    <button data-open="${x.d.id}" class="text-left flex-1 ${r ? 'text-gray-500 line-through' : 'text-gray-100'} hover:text-sky-400">${esc(x.d.name)}</button>
+                    <span class="text-xs text-gray-500 shrink-0">${r ? fmtDate(r) : x.d.min + ' phút'}</span>
+                </li>`; }).join('') || '<li class="py-4 text-gray-500">Không có mục nào.</li>'}</ul>
+            <div class="mt-8 pt-5 border-t border-gray-700 text-sm text-gray-400">
+                <p>Tiến độ lưu trên trình duyệt của máy này. Để chuyển sang máy khác (vd iPhone): sao chép mã ở máy này, dán ở máy kia.</p>
+                <div class="flex flex-wrap gap-2 mt-3">
+                    <button id="exportRead" class="px-3 py-1.5 rounded-lg bg-gray-700 hover:bg-gray-600 text-gray-100">Sao chép mã tiến độ</button>
+                    <button id="importRead" class="px-3 py-1.5 rounded-lg bg-gray-700 hover:bg-gray-600 text-gray-100">Dán mã tiến độ</button>
+                </div>
+                <textarea id="syncBox" rows="3" class="hidden w-full mt-3 bg-gray-900 border border-gray-700 rounded-lg p-2 text-xs text-gray-200" placeholder="Dán mã vào đây rồi bấm Nhập"></textarea>
+                <button id="syncApply" class="hidden mt-2 px-3 py-1.5 rounded-lg bg-sky-600 text-white">Nhập</button>
+                <span id="syncMsg" class="ml-2"></span>
+            </div>`;
+    }
+
+    function openTodo(){ renderTodo(); document.getElementById('todo').classList.remove('hidden'); document.getElementById('todoBox').scrollTop = 0; document.body.style.overflow = 'hidden'; }
+    function hideTodo(){ document.getElementById('todo').classList.add('hidden'); if (document.getElementById('reader').classList.contains('hidden')) document.body.style.overflow = ''; }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('todoBtn').addEventListener('click', () => location.hash = 'reading-list');
+        document.getElementById('todoBg').addEventListener('click', closeReader);
+        document.getElementById('todoClose').addEventListener('click', closeReader);
+        document.getElementById('readFilter').addEventListener('change', render);
+        document.getElementById('readerBody').addEventListener('click', e => { const b = e.target.closest('.readToggle'); if (b) toggleRead(b.dataset.id); });
+        document.getElementById('todoBody').addEventListener('click', e => {
+            const f = e.target.closest('.todoF'); if (f) { todoFilter = f.dataset.f; renderTodo(); return; }
+            const c = e.target.closest('.todoChk'); if (c) { toggleRead(c.dataset.id); return; }
+            const o = e.target.closest('[data-open]'); if (o) { location.hash = o.dataset.open; return; }
+            const box = document.getElementById('syncBox'), msg = document.getElementById('syncMsg');
+            if (e.target.id === 'exportRead') {
+                const code = btoa(unescape(encodeURIComponent(JSON.stringify(readAt))));
+                box.classList.remove('hidden'); box.value = code; box.select();
+                (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => msg.textContent = 'Đã sao chép.', () => msg.textContent = 'Hãy sao chép mã trong ô.');
+            }
+            if (e.target.id === 'importRead') { box.classList.remove('hidden'); box.value = ''; box.focus(); document.getElementById('syncApply').classList.remove('hidden'); msg.textContent = ''; }
+            if (e.target.id === 'syncApply') {
+                try {
+                    const got = JSON.parse(decodeURIComponent(escape(atob(box.value.trim()))));
+                    let n = 0; for (const [k, v] of Object.entries(got)) if (byId[k] && !readAt[k]) { readAt[k] = v; n++; }
+                    saveRead(); document.getElementById('syncMsg').textContent = `Đã nhập thêm ${n} bài.`;
+                } catch (err) { msg.textContent = 'Mã không hợp lệ.'; }
+            }
+        });
     });
     </script>
 </body>
