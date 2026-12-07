@@ -41,6 +41,25 @@
             </p>
         </header>
 
+        <div id="toolbar" class="flex flex-wrap items-center gap-3 mb-8 text-sm">
+            <label class="flex items-center gap-2"><span class="text-gray-400">Nhóm</span>
+                <select id="groupBy" class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100">
+                    <option value="tier">Theo bậc S → O</option>
+                    <option value="field">Theo lĩnh vực</option>
+                    <option value="none">Không nhóm</option>
+                </select></label>
+            <label class="flex items-center gap-2"><span class="text-gray-400">Sắp xếp</span>
+                <select id="sortBy" class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100">
+                    <option value="hart">Hạng Hart (1 → 100)</option>
+                    <option value="tier">Bậc S → O</option>
+                    <option value="year">Năm sinh (cổ → nay)</option>
+                    <option value="name">Tên A → Z</option>
+                    <option value="min">Thời lượng đọc (ngắn → dài)</option>
+                </select></label>
+            <input id="q" type="search" placeholder="Tìm tên…" class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 flex-1 min-w-[10rem]">
+            <span id="count" class="text-gray-500"></span>
+        </div>
+
         <div id="grid-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
             <!-- Cards will be injected here by JavaScript -->
         </div>
@@ -256,6 +275,114 @@
             setupIntersectionObserver();
         });
 
+    </script>
+    <div id="reader" class="fixed inset-0 z-50 hidden">
+        <div id="readerBg" class="absolute inset-0 bg-black/70"></div>
+        <article id="readerBox" class="relative max-w-3xl mx-auto my-0 sm:my-8 bg-gray-800 sm:rounded-2xl border border-gray-700 shadow-2xl h-full sm:h-[calc(100%-4rem)] overflow-y-auto">
+            <button id="readerClose" aria-label="Đóng" class="sticky top-3 float-right mr-3 mt-3 w-10 h-10 rounded-full bg-gray-700 hover:bg-gray-600 text-xl z-10">×</button>
+            <div id="readerBody" class="p-6 sm:p-10 leading-relaxed"></div>
+        </article>
+    </div>
+    <script>
+    // ===== Tóm tắt, sắp xếp, nhóm theo bậc (không đụng tới phần ảnh ở trên) =====
+    const TIERS = {S:['Thay đổi nền văn minh','bg-amber-400 text-gray-900'],A:['Định hình nhiều thế kỷ','bg-rose-500'],B:['Biến đổi cả một lĩnh vực','bg-violet-500'],C:['Dấu ấn sâu, lâu dài','bg-sky-500'],D:['Định hình một thời đại','bg-emerald-500'],E:['Biểu tượng văn hóa bền vững','bg-teal-600'],O:['Ngoài top 100 · ngành còn thiếu','bg-stone-500']};
+    const TIER_ORDER = ['S','A','B','C','D','E','O'];
+    const GROUPS = {tongiao:'Tôn giáo & tâm linh',tutuong:'Triết học & tư tưởng',khoahoc:'Khoa học & toán học',congnghe:'Phát minh & công nghệ',lanhdao:'Lãnh đạo & đế chế',xahoi:'Nhân quyền & xã hội',khampha:'Khám phá địa lý',nghethuat:'Nghệ thuật & văn học',doisong:'Đời sống, thể thao & giải trí'};
+    const AUDIO = {aristotle:1,buddha:1,confucius:1,darwin:1,einstein:1,gutenberg:1,jesus:1,marx:1,muhammad:1,newton:1};
+    const ALIAS = {'gautama buddha':'the buddha'};
+    const norm = s => (s||'').replace(/_/g,' ').toLowerCase();
+    const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    let items = [], byId = {};
+
+    function tierBadge(t){ return t ? `<span class="inline-flex items-center justify-center w-7 h-7 rounded-md font-bold text-sm text-white ${TIERS[t][1]}">${t}</span>` : `<span class="text-xs text-gray-500">Chưa có bài</span>`; }
+
+    function attach(data){
+        const map = {}; data.forEach(d => map[norm(d.wiki)] = d);
+        const cards = [...document.getElementById('grid-container').children];
+        items = people.map((p,i) => {
+            const d = map[ALIAS[norm(p.enName)] || norm(p.enName)] || null;
+            const el = cards[i];
+            const body = el.querySelector('.p-5');
+            const meta = document.createElement('div');
+            meta.className = 'mt-3 flex items-center gap-2 text-xs text-gray-400';
+            meta.innerHTML = tierBadge(d && d.tier) + (d ? `<span>${esc(d.years)}</span><span class="ml-auto">${d.min} phút đọc</span>` : '');
+            body.appendChild(meta);
+            if (d) { el.classList.add('cursor-pointer'); el.addEventListener('click', () => location.hash = d.id); byId[d.id] = d; }
+            else el.classList.add('opacity-60');
+            return {p, d, el};
+        });
+        render();
+        openFromHash();
+    }
+
+    function sorter(k){
+        const tr = x => x.d ? TIER_ORDER.indexOf(x.d.tier) : 99;
+        return {
+            hart: (a,b) => a.p.rank - b.p.rank,
+            tier: (a,b) => tr(a)-tr(b) || a.p.rank-b.p.rank,
+            year: (a,b) => (a.d?a.d.year:1e9)-(b.d?b.d.year:1e9) || a.p.rank-b.p.rank,
+            name: (a,b) => a.p.name.localeCompare(b.p.name,'vi'),
+            min:  (a,b) => (a.d?a.d.min:1e9)-(b.d?b.d.min:1e9) || a.p.rank-b.p.rank,
+        }[k];
+    }
+
+    function render(){
+        const g = document.getElementById('groupBy').value, s = document.getElementById('sortBy').value;
+        const q = norm(document.getElementById('q').value.trim());
+        const box = document.getElementById('grid-container');
+        const gridCls = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6';
+        const list = items.slice().sort(sorter(s));
+        items.forEach(x => x.el.style.display = (!q || norm(x.p.name+' '+x.p.enName).includes(q)) ? '' : 'none');
+        document.getElementById('count').textContent = `${items.filter(x=>x.d).length}/100 người có bài tóm tắt`;
+        if (g === 'none') { box.className = gridCls; list.forEach(x => box.appendChild(x.el)); return; }
+        box.className = 'space-y-12';
+        const keyOf = x => !x.d ? '_' : (g==='tier' ? x.d.tier : x.d.group);
+        const order = g==='tier' ? [...TIER_ORDER,'_'] : [...Object.keys(GROUPS),'_'];
+        const label = k => k==='_' ? ['Chưa có bài tóm tắt','Có trong danh sách Hart nhưng chưa có bài trên trang này'] : (g==='tier' ? [`Bậc ${k}`, TIERS[k][0]] : [GROUPS[k], '']);
+        const sections = order.map(k => {
+            const its = list.filter(x => keyOf(x)===k); if (!its.length) return null;
+            const sec = document.createElement('section');
+            const [h, sub] = label(k);
+            sec.innerHTML = `<div class="flex items-center gap-3 mb-5 border-b border-gray-700 pb-3">${g==='tier'&&k!=='_'?tierBadge(k):''}<h2 class="text-2xl font-bold">${esc(h)}</h2><span class="text-gray-400 text-sm">${esc(sub)}</span><span class="ml-auto text-gray-500 text-sm">${its.length} người</span></div><div class="${gridCls}"></div>`;
+            its.forEach(x => sec.lastElementChild.appendChild(x.el));
+            return sec;
+        }).filter(Boolean);
+        box.replaceChildren(...sections);
+    }
+
+    function openReader(d){
+        const T = TIERS[d.tier];
+        document.getElementById('readerBody').innerHTML = `
+            <div class="flex items-center gap-3 text-sm text-gray-400 mb-2">${tierBadge(d.tier)}<span>${esc(T[0])}</span><span>·</span><span>${esc(GROUPS[d.group]||d.field||'')}</span><span class="ml-auto">${d.min} phút đọc</span></div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white">${esc(d.name)}</h2>
+            <p class="text-gray-400 mt-1">${esc(d.orig)} · ${esc(d.years)} · ${esc(d.place)}</p>
+            <p class="text-lg text-gray-200 mt-5 italic">${esc(d.tagline)}</p>
+            ${AUDIO[d.id] ? `<audio controls preload="none" class="w-full mt-5" src="audio/${d.id}.mp3"></audio>` : ''}
+            <div class="mt-6 p-5 rounded-xl bg-gray-900/60 border border-gray-700"><h3 class="font-semibold text-white mb-2">Vì sao xếp bậc ${d.tier}</h3><p class="text-gray-300">${esc(d.why)}</p></div>
+            <h3 class="font-semibold text-white mt-6 mb-2">Điểm chính</h3>
+            <ul class="list-disc pl-6 space-y-1 text-gray-300">${d.key.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>
+            ${d.sections.map(s=>`<h3 class="text-xl font-semibold text-white mt-8 mb-3">${esc(s.h)}</h3>${s.p.map(t=>`<p class="text-gray-300 mb-3">${esc(t)}</p>`).join('')}`).join('')}
+            <h3 class="text-xl font-semibold text-white mt-8 mb-3">Dòng thời gian</h3>
+            <ol class="border-l border-gray-600 pl-5 space-y-3">${d.timeline.map(([y,t])=>`<li><span class="font-semibold text-amber-300">${esc(y)}</span> <span class="text-gray-300">— ${esc(t)}</span></li>`).join('')}</ol>
+            ${d.wiki ? `<p class="mt-8"><a class="text-sky-400 hover:underline" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/${encodeURIComponent(d.wiki)}">Đọc thêm trên Wikipedia ↗</a></p>` : ''}`;
+        document.getElementById('reader').classList.remove('hidden');
+        document.getElementById('readerBox').scrollTop = 0;
+        document.body.style.overflow = 'hidden';
+    }
+    function closeReader(){ if (location.hash) history.pushState('', '', location.pathname + location.search); hideReader(); }
+    function hideReader(){ const r=document.getElementById('reader'); r.querySelectorAll('audio').forEach(a=>a.pause()); r.classList.add('hidden'); document.body.style.overflow=''; }
+    function openFromHash(){ const d = byId[location.hash.slice(1)]; d ? openReader(d) : hideReader(); }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        ['groupBy','sortBy'].forEach(id => document.getElementById(id).addEventListener('change', render));
+        document.getElementById('q').addEventListener('input', render);
+        document.getElementById('readerBg').addEventListener('click', closeReader);
+        document.getElementById('readerClose').addEventListener('click', closeReader);
+        document.addEventListener('keydown', e => { if (e.key==='Escape') closeReader(); });
+        window.addEventListener('hashchange', openFromHash);
+        fetch('people.json').then(r => r.json()).then(attach)
+            .catch(() => { document.getElementById('count').textContent = 'Không tải được people.json (mở qua máy chủ web, không mở trực tiếp file).'; });
+    });
     </script>
 </body>
 </html>
