@@ -1,449 +1,261 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>100 Người Ảnh Hưởng Nhất</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap&subset=vietnamese" rel="stylesheet">
-<style>
-/* VOICE everyday learning reference, a hall of fame you can read for hours
-   IDEA the tier-list board people make for games, turned into a pantheon of history: six rows S to E of coins
-   PICTURE the board itself, 100 coins coloured by field; tap a coin to open its 5–10 minute read
-   COLOUR white page, near-black board, tier labels in classic red / orange / yellow, eight field colours on the coins
-   TYPE Be Vietnam Pro for titles and UI, Literata for long reading
-   LAYOUT title and figures across the top of the dark band, board beneath full width; below: eras, filters, cards, method */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121117);--ink:light-dark(#16151a,#ecebf0);--muted:light-dark(#5b5866,#a9a6b3);--line:light-dark(#e4e2e9,#2b2932);--soft:light-dark(#f5f4f8,#1b1a21);--board:light-dark(#17161d,#0b0a0f);--S:#ff5f5f;--A:#ff9f45;--B:#ffd24a;--C:#c6e65a;--D:#6fd38a;--E:#62c3ff;--O:#cbbcff;--focus:#4f8cff}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--board);color:#f2f1f6}
-.head{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:flex-end;justify-content:space-between;margin-bottom:28px}
-h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance;max-width:16ch}
-.lede{margin:12px 0 0;max-width:60ch;color:#c9c7d3}
-.figs{display:grid;grid-template-columns:repeat(4,auto);gap:4px 28px}
-.figs b{display:block;font-size:30px;line-height:1.1;font-weight:800;white-space:nowrap}
-.figs span{font-size:13px;color:#b5b3bf}
-.board{border-radius:14px;overflow:hidden;background:#0f0e14;border:1px solid #2b2934}
-.tier{display:grid;grid-template-columns:88px minmax(0,1fr);border-top:1px solid #2b2934}
-.tier:first-child{border-top:0}
-.tl{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#16151a;font-weight:800;font-size:34px;line-height:1;padding:10px 4px;text-align:center}
-.tl small{font-size:13px;font-weight:600;margin-top:6px;line-height:1.25}
-.coins{display:flex;flex-wrap:wrap;gap:6px 4px;padding:12px}
-.coin{all:unset;box-sizing:border-box;width:82px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 2px;border-radius:10px;cursor:pointer;transition:opacity .2s,transform .2s}
-.coin:hover{background:#ffffff10;transform:translateY(-2px)}
-.coin:focus-visible{outline:3px solid var(--focus)}
-.coin i{font-style:normal;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;background:radial-gradient(circle at 32% 28%,#ffffff55,transparent 46%),var(--c);box-shadow:inset 0 -4px 0 #00000040,inset 0 0 0 3px #ffffff30;position:relative}
-.coin.read i::after{content:"";position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='%2316151a' stroke-width='2.2'/%3E%3C/svg%3E") center/12px no-repeat}
-.coin span{font-size:13px;line-height:1.2;text-align:center;color:#e8e7ee}
-.coin.dim{opacity:.18}
-.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 14px 9px 12px;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}
-.chip i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.top .chip{border-color:#3a3844;color:#e8e7ee}
-.top .chip[aria-pressed=true]{background:#f2f1f6;color:#16151a}
-.chip b{font-weight:500;opacity:.7}
-h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
-.sub{color:var(--muted);margin:0 0 22px;max-width:70ch}
-.eras{display:grid;gap:10px}
-.era{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.5em;gap:12px;align-items:center}
-.era>span:first-child{font-size:14px}
-.bar{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--soft)}
-.bar i{display:block;height:100%;background:var(--c)}
-.era b{text-align:right;font-variant-numeric:tabular-nums}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
-.tools input{flex:1 1 240px;min-height:44px;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.tools select{min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.count{font-size:14px;color:var(--muted);margin-left:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.card{all:unset;box-sizing:border-box;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;padding:16px;border:1px solid var(--line);border-radius:14px;cursor:pointer;background:var(--bg);transition:border-color .2s}
-.card:hover{border-color:var(--muted)}
-.card:focus-visible{outline:3px solid var(--focus)}
-.card .m{grid-row:span 3;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:radial-gradient(circle at 32% 28%,#ffffff55,transparent 46%),var(--c)}
-.card h3{margin:0;font-size:17px;line-height:1.25}
-.card .meta{font-size:13px;color:var(--muted)}
-.card p{margin:4px 0 0;font-size:14.5px;line-height:1.45;grid-column:2}
-.card .foot{grid-column:2;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
-.tg{display:inline-block;min-width:30px;text-align:center;font-weight:800;font-size:13px;border-radius:6px;padding:1px 6px;color:#16151a}
-.tg.S{background:var(--S)}.tg.A{background:var(--A)}.tg.B{background:var(--B)}.tg.C{background:var(--C)}.tg.D{background:var(--D)}.tg.E{background:var(--E)}.tg.O{background:var(--O)}
-.tier.o{border-top:6px solid #2b2934}
-.done{color:light-dark(#2d7a3a,#6fd07c);font-weight:600}
-.empty{padding:40px 0;color:var(--muted)}
-.scale{display:grid;gap:8px;margin-top:28px}
-.scale div{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center}
-.scale b{display:grid;place-items:center;height:40px;border-radius:8px;color:#16151a;font-size:18px}
-.scale p{margin:0;font-size:15px}
-.method{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px 36px}
-.method h3{font-size:17px;margin:0 0 6px}
-.method p{margin:0;color:var(--muted);font-size:15px}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-.reader{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:10;display:none}
-.reader.open{display:block}
-.rbar{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:8px max(4vw,12px);z-index:2}
-.rbar .sp{flex:1;font-size:14px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;font-size:14px;white-space:nowrap}
-.btn:hover{border-color:var(--muted)}
-.prog{position:absolute;left:0;bottom:-1px;height:3px;background:var(--focus);width:0}
-article{max-width:740px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 64px}
-.rhead{display:grid;grid-template-columns:88px minmax(0,1fr);gap:18px;align-items:center}
-.rhead .m{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:28px;font-weight:800;background:radial-gradient(circle at 32% 28%,#ffffff55,transparent 46%),var(--c);box-shadow:inset 0 -6px 0 #00000040}
-article h1{font-size:clamp(32px,5vw,48px);max-width:none}
-.orig{color:var(--muted);margin-top:6px;font-size:15px}
-.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:20px 0;font-size:14px;color:var(--muted)}
-.facts b{color:var(--ink);font-weight:600}
-.tag{font-family:Literata,Georgia,serif;font-size:clamp(20px,2.4vw,24px);line-height:1.4;margin:8px 0 22px}
-.why{background:var(--soft);border-radius:14px;padding:18px 20px;margin:0 0 26px}
-.why h4,.keys h4,.tline h4{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:600}
-.why p{margin:0}
-.keys ul{margin:0;padding-left:1.2em}
-.keys li{margin:6px 0}
-.keys{margin-bottom:26px}
-.tline ol{list-style:none;margin:0 0 30px;padding:0;border-left:2px solid var(--line)}
-.tline li{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr);gap:14px;padding:6px 0 6px 16px;position:relative;font-size:15px}
-.tline li::before{content:"";position:absolute;left:-6px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--c)}
-.tline time{font-weight:600;font-variant-numeric:tabular-nums}
-.body h2{font-size:22px;margin:34px 0 10px}
-.body p{font-family:Literata,Georgia,serif;font-size:18px;line-height:1.72;margin:0 0 16px}
-.todo{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:11;display:none}
-.todo.open{display:block}
-.todo .wrapT{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,40px) max(5vw,16px) 80px}
-.sync{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:6px 0 18px}
-.sync i{width:9px;height:9px;border-radius:50%;background:#9a98a3;flex:none}
-.sync.ok i{background:#3fae5a}.sync.warn i{background:#e0a020}
-.big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:center;margin-bottom:18px}
-.big b{font-size:clamp(36px,6vw,52px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pbar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;display:flex}
-.pbar i{display:block;height:100%;background:var(--c,#3fae5a)}
-.big small{grid-column:2;font-size:14px;color:var(--muted)}
-.ttools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 20px}
-.nextup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:24px}
-.nextup small{color:var(--muted);font-size:13px}.nextup strong{font-size:17px}
-.nextup .btn{grid-row:span 2}
-.tgroup{margin-bottom:26px}
-.tgh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:6px}
-.tgh .tg{font-size:15px;padding:3px 10px}
-.tgh span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
-.row input{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:8px;border:2px solid var(--muted);border-radius:8px;cursor:pointer;display:grid;place-items:center;background:var(--bg)}
-.row input:checked{background:#3fae5a;border-color:#3fae5a}
-.row input:checked::after{content:"";width:12px;height:7px;border:3px solid #fff;border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
-.row label{cursor:pointer;display:block;padding:6px 0}
-.row label b{display:block;font-weight:600;font-size:16px;line-height:1.3}
-.row.done label b{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
-.row label span{font-size:13px;color:var(--muted)}
-.row .btn{min-height:40px;padding:6px 12px}
-.mark{border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;font-size:14px;white-space:nowrap;border:1px solid var(--line);background:var(--bg)}
-.mark.on{background:#3fae5a;border-color:#3fae5a;color:#fff}
-.listen{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 24px;background:var(--soft)}
-.listen h4{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:600}
-.listen audio{width:100%;display:block}
-.wk{margin:-8px 0 22px;font-size:15px}.wk a{color:var(--focus);font-weight:600}
-.markbig{display:flex;justify-content:center;margin-top:36px}
-.markbig .mark{font-size:16px;padding:12px 22px;min-height:52px}
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:9;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;padding:12px 18px;min-height:48px;box-shadow:0 4px 14px #0004;cursor:pointer}
-.hbtn{margin-top:18px;background:#f2f1f6;color:#16151a;border:0;border-radius:10px;min-height:44px;padding:10px 16px;font-weight:600;cursor:pointer}
-.pn{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:40px;border-top:1px solid var(--line);padding-top:24px}
-.pn button{text-align:left;padding:14px 16px;height:auto}
-.pn small{display:block;color:var(--muted);font-size:13px}
-@media(max-width:600px){.figs{grid-template-columns:repeat(2,auto)}.tier{grid-template-columns:58px minmax(0,1fr)}.tl{font-size:24px}.tl small{display:none}.coins{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding:10px 8px}.coin{flex:none;width:74px;scroll-snap-align:start}.coin i{width:46px;height:46px;font-size:15px}.era{grid-template-columns:7.5em minmax(0,1fr) 2em}.rhead{grid-template-columns:64px minmax(0,1fr)}.rhead .m{width:64px;height:64px;font-size:22px}.tline li{grid-template-columns:minmax(0,1fr);gap:0}.body p{font-size:17px}.count{margin-left:0;width:100%}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top 100 Nhân Vật Có Ảnh Hưởng Nhất Lịch Sử</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+        .shimmer {
+            background: #374151;
+            background-image: linear-gradient(to right, #374151 0%, #4B5563 20%, #374151 40%, #374151 100%);
+            background-repeat: no-repeat;
+            background-size: 800px 100%; 
+            animation-duration: 1.5s;
+            animation-fill-mode: forwards; 
+            animation-iteration-count: infinite;
+            animation-name: placeholderShimmer;
+            animation-timing-function: linear;
+        }
+        @keyframes placeholderShimmer {
+            0% { background-position: -468px 0; }
+            100% { background-position: 468px 0; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
-<body>
-<header class="top band">
-<div class="wrap">
-<div class="head">
-<div>
-<h1>100 người ảnh hưởng nhất lịch sử</h1>
-<p class="lede">Từ Hammurabi đến Tim Berners-Lee: mọi thời đại, mọi lĩnh vực, mọi châu lục. Xếp sáu bậc từ E đến S theo độ rộng, độ sâu và độ bền của dấu ấn. Thêm bậc O: 20 gương mặt đại diện cho những ngành còn thiếu. Chạm vào một đồng xu để đọc bài 5–10 phút.</p>
-<button class="hbtn" data-list>Danh sách đọc của tôi · <span class="rc">0/120</span></button>
-</div>
-<div class="figs" id="figs"></div>
-</div>
-<div class="board" id="board" aria-label="Bảng xếp hạng theo bậc"></div>
-<div class="legend" id="legend" aria-label="Lọc theo lĩnh vực"></div>
-</div>
-</header>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-4 sm:p-8">
 
-<section class="band">
-<div class="wrap">
-<h2 id="eraTitle">Phân bố theo thời đại</h2>
-<p class="sub" id="eraSub"></p>
-<div class="eras" id="eras"></div>
-<div class="legend" id="eraKey" aria-hidden="true" style="gap:6px 18px;font-size:14px;color:var(--muted)"></div>
-</div>
-</section>
+    <div class="max-w-7xl mx-auto">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl sm:text-5xl font-bold text-white mb-4 tracking-tight">The 100</h1>
+            <p class="text-lg text-gray-400 max-w-2xl mx-auto">
+                Danh sách 100 nhân vật có tầm ảnh hưởng lớn nhất lịch sử theo cuốn sách của Michael H. Hart.
+            </p>
+        </header>
 
-<section class="band" style="padding-top:0">
-<div class="wrap">
-<h2>Toàn bộ danh sách</h2>
-<p class="sub">Lọc bằng các nút lĩnh vực phía trên, theo bậc, hoặc tìm theo tên, quốc gia, ngành, từ khóa.</p>
-<div class="tools">
-<input id="q" type="search" placeholder="Tìm: Newton, Việt Nam, vắc-xin, Phật giáo…" aria-label="Tìm kiếm">
-<div id="tiers" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-<select id="sort" aria-label="Sắp xếp">
-<option value="tier">Theo bậc, rồi năm sinh</option>
-<option value="year">Theo năm sinh</option>
-<option value="name">Theo tên A–Z</option>
-<option value="min">Bài ngắn trước</option>
-</select>
-<span class="count" id="count"></span>
-</div>
-<div class="grid" id="grid"></div>
-</div>
-</section>
+        <div id="grid-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            <!-- Cards will be injected here by JavaScript -->
+        </div>
+    </div>
 
-<section class="band" style="background:var(--soft)">
-<div class="wrap">
-<h2>Cách xếp hạng</h2>
-<p class="sub">Ảnh hưởng ở đây là mức độ một người làm thay đổi đời sống của rất nhiều người khác, không phải lời khen về đạo đức. Một số người trong danh sách gây ra thảm họa; họ có mặt vì thế giới hôm nay được định hình bởi những gì họ làm và cách nhân loại phản ứng lại.</p>
-<div class="method">
-<div><h3>Độ rộng</h3><p>Bao nhiêu người, ở bao nhiêu nơi, chịu tác động trực tiếp hoặc gián tiếp.</p></div>
-<div><h3>Độ sâu</h3><p>Thay đổi chạm đến tầng nào: thói quen, luật pháp, cách nghĩ, hay chính cấu trúc của xã hội.</p></div>
-<div><h3>Độ bền</h3><p>Dấu ấn còn sống bao lâu: vài thập kỷ, vài thế kỷ hay vài thiên niên kỷ.</p></div>
-<div><h3>Phép thử "nếu không có họ"</h3><p>Nếu người này không tồn tại, điều đó có xảy ra muộn hơn nhiều, hoặc theo cách rất khác không?</p></div>
-</div>
-<div class="scale" id="scale"></div>
-<p class="sub" style="margin-top:24px">Bậc E vẫn là top 100 của toàn bộ lịch sử loài người: khác biệt giữa các bậc là ở phạm vi và độ sâu, không phải ở chỗ ai "kém". Nghệ sĩ thường nằm ở D và E không phải vì kém tài, mà vì tác động của họ chủ yếu nằm trong đời sống văn hóa thay vì làm đổi cấu trúc xã hội, luật pháp hay đời sống vật chất của hàng tỷ người. Mọi danh sách như vậy đều mang tính chủ quan; những con số trong bài là ước tính phổ biến của giới sử học và có thể khác nhau giữa các nguồn.</p>
-</div>
-</section>
+    <script>
+        // Data containing Vietnamese name, description, and English name for Wikipedia API search
+        const people = [
+            { rank: 1, name: "Muhammad", enName: "Muhammad", desc: "Người sáng lập đạo Hồi" },
+            { rank: 2, name: "Isaac Newton", enName: "Isaac Newton", desc: "Nhà vật lý, toán học" },
+            { rank: 3, name: "Chúa Giê-su", enName: "Jesus", desc: "Người sáng lập Cơ Đốc giáo" },
+            { rank: 4, name: "Phật Thích Ca Mâu Ni", enName: "Gautama Buddha", desc: "Người sáng lập Phật giáo" },
+            { rank: 5, name: "Khổng Tử", enName: "Confucius", desc: "Nhà triết học, sáng lập Nho giáo" },
+            { rank: 6, name: "Sứ đồ Phao-lô", enName: "Paul the Apostle", desc: "Người truyền bá Cơ Đốc giáo" },
+            { rank: 7, name: "Thái Luân", enName: "Cai Lun", desc: "Người phát minh ra giấy" },
+            { rank: 8, name: "Johannes Gutenberg", enName: "Johannes Gutenberg", desc: "Người phát minh máy in" },
+            { rank: 9, name: "Christopher Columbus", enName: "Christopher Columbus", desc: "Nhà thám hiểm châu Mỹ" },
+            { rank: 10, name: "Albert Einstein", enName: "Albert Einstein", desc: "Nhà vật lý" },
+            { rank: 11, name: "Louis Pasteur", enName: "Louis Pasteur", desc: "Nhà hóa học, vi sinh vật học" },
+            { rank: 12, name: "Galileo Galilei", enName: "Galileo Galilei", desc: "Nhà thiên văn, vật lý học" },
+            { rank: 13, name: "Aristotle", enName: "Aristotle", desc: "Nhà triết học" },
+            { rank: 14, name: "Euclid", enName: "Euclid", desc: "Nhà toán học" },
+            { rank: 15, name: "Moses", enName: "Moses", desc: "Lãnh tụ tôn giáo người Do Thái" },
+            { rank: 16, name: "Charles Darwin", enName: "Charles Darwin", desc: "Nhà tự nhiên học" },
+            { rank: 17, name: "Tần Thủy Hoàng", enName: "Qin Shi Huang", desc: "Hoàng đế đầu tiên của Trung Hoa" },
+            { rank: 18, name: "Augustus Caesar", enName: "Augustus", desc: "Hoàng đế đầu tiên của Đế quốc La Mã" },
+            { rank: 19, name: "Nicolaus Copernicus", enName: "Nicolaus Copernicus", desc: "Nhà thiên văn" },
+            { rank: 20, name: "Antoine Laurent Lavoisier", enName: "Antoine Lavoisier", desc: "Cha đẻ của hóa học hiện đại" },
+            { rank: 21, name: "Constantine Đại đế", enName: "Constantine the Great", desc: "Hoàng đế La Mã" },
+            { rank: 22, name: "James Watt", enName: "James Watt", desc: "Người cải tiến động cơ hơi nước" },
+            { rank: 23, name: "Michael Faraday", enName: "Michael Faraday", desc: "Nhà vật lý, hóa học" },
+            { rank: 24, name: "James Clerk Maxwell", enName: "James Clerk Maxwell", desc: "Nhà vật lý" },
+            { rank: 25, name: "Martin Luther", enName: "Martin Luther", desc: "Người khởi xướng Cải cách Kháng cách" },
+            { rank: 26, name: "George Washington", enName: "George Washington", desc: "Tổng thống đầu tiên của Hoa Kỳ" },
+            { rank: 27, name: "Karl Marx", enName: "Karl Marx", desc: "Nhà triết học, kinh tế học chính trị" },
+            { rank: 28, name: "Anh em nhà Wright", enName: "Wright brothers", desc: "Người phát minh máy bay đầu tiên" },
+            { rank: 29, name: "Thành Cát Tư Hãn", enName: "Genghis Khan", desc: "Người sáng lập Đế quốc Mông Cổ" },
+            { rank: 30, name: "Adam Smith", enName: "Adam Smith", desc: "Nhà kinh tế học" },
+            { rank: 31, name: "William Shakespeare", enName: "William Shakespeare", desc: "Nhà viết kịch vĩ đại" },
+            { rank: 32, name: "John Dalton", enName: "John Dalton", desc: "Nhà hóa học, thuyết nguyên tử" },
+            { rank: 33, name: "Alexander Đại đế", enName: "Alexander the Great", desc: "Quốc vương Macedonia" },
+            { rank: 34, name: "Napoleon Bonaparte", enName: "Napoleon", desc: "Hoàng đế Pháp" },
+            { rank: 35, name: "Thomas Edison", enName: "Thomas Edison", desc: "Nhà phát minh vĩ đại" },
+            { rank: 36, name: "Antony van Leeuwenhoek", enName: "Antonie van Leeuwenhoek", desc: "Cha đẻ của vi sinh vật học" },
+            { rank: 37, name: "William T. G. Morton", enName: "William T. G. Morton", desc: "Người tiên phong sử dụng thuốc mê" },
+            { rank: 38, name: "Guglielmo Marconi", enName: "Guglielmo Marconi", desc: "Nhà phát minh ra radio" },
+            { rank: 39, name: "Adolf Hitler", enName: "Adolf Hitler", desc: "Trùm phát xít" },
+            { rank: 40, name: "Plato", enName: "Plato", desc: "Nhà triết học Hy Lạp cổ đại" },
+            { rank: 41, name: "Oliver Cromwell", enName: "Oliver Cromwell", desc: "Lãnh đạo quân sự, chính trị Anh" },
+            { rank: 42, name: "Alexander Graham Bell", enName: "Alexander Graham Bell", desc: "Nhà phát minh ra điện thoại" },
+            { rank: 43, name: "Alexander Fleming", enName: "Alexander Fleming", desc: "Người tìm ra kháng sinh Penicillin" },
+            { rank: 44, name: "John Locke", enName: "John Locke", desc: "Nhà triết học" },
+            { rank: 45, name: "Ludwig van Beethoven", enName: "Ludwig van Beethoven", desc: "Nhà soạn nhạc thiên tài" },
+            { rank: 46, name: "Werner Heisenberg", enName: "Werner Heisenberg", desc: "Nhà vật lý" },
+            { rank: 47, name: "Louis Daguerre", enName: "Louis Daguerre", desc: "Người phát minh ra kỹ thuật nhiếp ảnh" },
+            { rank: 48, name: "Simón Bolívar", enName: "Simón Bolívar", desc: "Lãnh tụ phong trào độc lập Nam Mỹ" },
+            { rank: 49, name: "René Descartes", enName: "René Descartes", desc: "Nhà triết học, toán học" },
+            { rank: 50, name: "Michelangelo", enName: "Michelangelo", desc: "Nhà điêu khắc, họa sĩ" },
+            { rank: 51, name: "Giáo hoàng Urban II", enName: "Pope Urban II", desc: "Người phát động Thập tự chinh" },
+            { rank: 52, name: "Umar ibn al-Khattab", enName: "Umar", desc: "Caliph thứ hai của Hồi giáo" },
+            { rank: 53, name: "Ashoka Đại đế", enName: "Ashoka", desc: "Hoàng đế Ấn Độ" },
+            { rank: 54, name: "Thánh Augustine", enName: "Augustine of Hippo", desc: "Nhà thần học" },
+            { rank: 55, name: "William Harvey", enName: "William Harvey", desc: "Bác sĩ" },
+            { rank: 56, name: "Ernest Rutherford", enName: "Ernest Rutherford", desc: "Cha đẻ của vật lý hạt nhân" },
+            { rank: 57, name: "John Calvin", enName: "John Calvin", desc: "Nhà thần học" },
+            { rank: 58, name: "Gregor Mendel", enName: "Gregor Mendel", desc: "Cha đẻ của di truyền học hiện đại" },
+            { rank: 59, name: "Max Planck", enName: "Max Planck", desc: "Nhà vật lý" },
+            { rank: 60, name: "Joseph Lister", enName: "Joseph Lister", desc: "Cha đẻ của phẫu thuật vô trùng" },
+            { rank: 61, name: "Nikolaus August Otto", enName: "Nicolaus Otto", desc: "Người phát minh động cơ đốt trong" },
+            { rank: 62, name: "Francisco Pizarro", enName: "Francisco Pizarro", desc: "Nhà thám hiểm" },
+            { rank: 63, name: "Hernán Cortés", enName: "Hernán Cortés", desc: "Nhà thám hiểm" },
+            { rank: 64, name: "Thomas Jefferson", enName: "Thomas Jefferson", desc: "Tổng thống Mỹ" },
+            { rank: 65, name: "Nữ vương Isabella I", enName: "Isabella I of Castile", desc: "Nữ hoàng Tây Ban Nha" },
+            { rank: 66, name: "Joseph Stalin", enName: "Joseph Stalin", desc: "Lãnh đạo Liên Xô" },
+            { rank: 67, name: "Julius Caesar", enName: "Julius Caesar", desc: "Nhà quân sự, chính trị gia La Mã" },
+            { rank: 68, name: "William Kẻ chinh phục", enName: "William the Conqueror", desc: "Vua nước Anh" },
+            { rank: 69, name: "Sigmund Freud", enName: "Sigmund Freud", desc: "Cha đẻ của phân tâm học" },
+            { rank: 70, name: "Edward Jenner", enName: "Edward Jenner", desc: "Người phát minh ra vắc-xin" },
+            { rank: 71, name: "Wilhelm Conrad Röntgen", enName: "Wilhelm Röntgen", desc: "Người tìm ra tia X" },
+            { rank: 72, name: "Johann Sebastian Bach", enName: "Johann Sebastian Bach", desc: "Nhà soạn nhạc" },
+            { rank: 73, name: "Lão Tử", enName: "Laozi", desc: "Người sáng lập Đạo giáo" },
+            { rank: 74, name: "Voltaire", enName: "Voltaire", desc: "Nhà triết học" },
+            { rank: 75, name: "Johannes Kepler", enName: "Johannes Kepler", desc: "Nhà thiên văn học" },
+            { rank: 76, name: "Enrico Fermi", enName: "Enrico Fermi", desc: "Nhà vật lý" },
+            { rank: 77, name: "Leonhard Euler", enName: "Leonhard Euler", desc: "Nhà toán học" },
+            { rank: 78, name: "Jean-Jacques Rousseau", enName: "Jean-Jacques Rousseau", desc: "Nhà triết học" },
+            { rank: 79, name: "Niccolò Machiavelli", enName: "Niccolò Machiavelli", desc: "Nhà ngoại giao" },
+            { rank: 80, name: "Thomas Malthus", enName: "Thomas Robert Malthus", desc: "Nhà kinh tế học" },
+            { rank: 81, name: "John F. Kennedy", enName: "John F. Kennedy", desc: "Tổng thống thứ 35 của Hoa Kỳ" },
+            { rank: 82, name: "Gregory Pincus", enName: "Gregory Pincus", desc: "Người đồng phát minh thuốc tránh thai" },
+            { rank: 83, name: "Mani", enName: "Mani (prophet)", desc: "Người sáng lập Đạo Mani" },
+            { rank: 84, name: "Vladimir Lenin", enName: "Vladimir Lenin", desc: "Lãnh tụ Cách mạng Tháng Mười Nga" },
+            { rank: 85, name: "Tùy Văn Đế", enName: "Emperor Wen of Sui", desc: "Hoàng đế sáng lập nhà Tùy" },
+            { rank: 86, name: "Vasco da Gama", enName: "Vasco da Gama", desc: "Nhà thám hiểm" },
+            { rank: 87, name: "Cyrus Đại đế", enName: "Cyrus the Great", desc: "Người sáng lập Đế quốc Ba Tư" },
+            { rank: 88, name: "Peter Đại đế", enName: "Peter the Great", desc: "Sa hoàng Nga" },
+            { rank: 89, name: "Mao Trạch Đông", enName: "Mao Zedong", desc: "Chủ tịch nước CHND Trung Hoa" },
+            { rank: 90, name: "Francis Bacon", enName: "Francis Bacon", desc: "Nhà triết học" },
+            { rank: 91, name: "Henry Ford", enName: "Henry Ford", desc: "Nhà công nghiệp" },
+            { rank: 92, name: "Mạnh Tử", enName: "Mencius", desc: "Triết gia Nho giáo" },
+            { rank: 93, name: "Zoroaster", enName: "Zoroaster", desc: "Người sáng lập Hỏa giáo" },
+            { rank: 94, name: "Nữ vương Elizabeth I", enName: "Elizabeth I", desc: "Nữ hoàng Anh" },
+            { rank: 95, name: "Mikhail Gorbachev", enName: "Mikhail Gorbachev", desc: "Lãnh đạo cuối cùng của Liên Xô" },
+            { rank: 96, name: "Menes", enName: "Menes", desc: "Pharaoh đầu tiên" },
+            { rank: 97, name: "Charlemagne", enName: "Charlemagne", desc: "Đại đế của người Frank" },
+            { rank: 98, name: "Homer", enName: "Homer", desc: "Nhà thơ sử thi Hy Lạp cổ đại" },
+            { rank: 99, name: "Justinian I", enName: "Justinian I", desc: "Hoàng đế Byzantine" },
+            { rank: 100, name: "Mahavira", enName: "Mahavira", desc: "Vị tổ quan trọng nhất của Kỳ Na giáo" }
+        ];
 
-<footer class="band"><div class="wrap">Nội dung tổng hợp từ các nguồn sử học, khoa học phổ thông. Thời gian đọc tính ở khoảng 180 chữ mỗi phút. Dấu ✓ trên đồng xu đánh dấu bài bạn đã đọc. Khi bạn mở trang trong Claude bằng cùng một tài khoản, danh sách đọc đồng bộ giữa iPhone và máy tính; danh sách này là riêng của bạn, người khác không xem được.</div></footer>
+        const container = document.getElementById('grid-container');
 
-<div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="rName">
-<div class="rbar"><button class="btn" id="close">← Danh sách</button><span class="sp" id="rCrumb"></span><button class="mark" id="rMark">Đánh dấu đã đọc</button><button class="btn" id="prev" aria-label="Người trước">‹</button><button class="btn" id="next" aria-label="Người sau">›</button><span class="prog" id="prog"></span></div>
-<article id="art"></article>
-</div>
+        // Render initial HTML for cards
+        function renderCards() {
+            people.forEach(person => {
+                const card = document.createElement('div');
+                card.className = 'bg-gray-800 rounded-xl overflow-hidden shadow-lg transition-all duration-300 card-hover border border-gray-700 flex flex-col h-full';
+                
+                // Get initials for fallback image text
+                const initials = person.enName.substring(0, 2).toUpperCase();
+                const fallbackUrl = `https://placehold.co/300x300/374151/9CA3AF?text=${initials}`;
 
-<div class="todo" id="todo" role="dialog" aria-modal="true" aria-labelledby="tTitle">
-<div class="rbar"><button class="btn" id="tClose">← Trang chính</button><span class="sp"></span></div>
-<div class="wrapT">
-<h1 id="tTitle" style="font-size:clamp(30px,4.6vw,44px)">Danh sách đọc của tôi</h1>
-<div class="sync" id="sync"><i></i><span>Đang kết nối để đồng bộ…</span></div>
-<div class="big"><b id="tBig">0/120</b><div class="pbar" id="tBar"></div><small id="tSmall"></small></div>
-<div class="nextup" id="nextup"></div>
-<div class="ttools" id="tFilter">
-<button class="chip" data-f="todo" aria-pressed="true">Chưa đọc</button>
-<button class="chip" data-f="done" aria-pressed="false">Đã đọc</button>
-<button class="chip" data-f="all" aria-pressed="false">Tất cả</button>
-</div>
-<div id="tList"></div>
-</div>
-</div>
-<button class="fab" data-list>Đã đọc <span class="rc">0/120</span></button>
+                card.innerHTML = `
+                    <div class="relative w-full pt-[100%] bg-gray-700 shimmer" data-enname="${person.enName}" data-fallback="${fallbackUrl}">
+                        <img src="" alt="${person.name}" class="absolute top-0 left-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 hidden">
+                        <div class="absolute top-3 left-3 bg-blue-600 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center shadow-md border-2 border-gray-800 z-10">
+                            ${person.rank}
+                        </div>
+                    </div>
+                    <div class="p-5 flex-grow flex flex-col">
+                        <h2 class="text-xl font-bold text-white mb-2 leading-tight">${person.name}</h2>
+                        <p class="text-gray-400 text-sm flex-grow">${person.desc}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
 
-<script>
-{
-const GROUPS={tongiao:['Tôn giáo & tâm linh','#9b6bff'],tutuong:['Triết học & tư tưởng','#3f7df0'],khoahoc:['Khoa học & toán học','#13a8a0'],congnghe:['Phát minh & công nghệ','#e0518f'],lanhdao:['Lãnh đạo & đế chế','#d0592f'],xahoi:['Nhân quyền & xã hội','#3f9d4f'],khampha:['Khám phá địa lý','#1a95d6'],nghethuat:['Nghệ thuật & văn học','#c88a00'],doisong:['Đời sống, thể thao & giải trí','#8c6239']};
-const TIERS=[['S','S','Thay đổi nền văn minh'],['A','A','Định hình nhiều thế kỷ'],['B','B','Biến đổi cả một lĩnh vực'],['C','C','Dấu ấn sâu, lâu dài'],['D','D','Định hình một thời đại'],['E','E','Biểu tượng văn hóa bền vững'],['O','O','Ngoài top 100 · ngành còn thiếu']];
-const ERAS=[['Trước 500 TCN',-1e9,-500],['500 TCN – 500',-500,500],['500 – 1450',500,1450],['1450 – 1750',1450,1750],['1750 – 1900',1750,1900],['Sau 1900',1900,1e9]];
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fold=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
-const tk=t=>t;
-const tierRank={S:0,A:1,B:2,C:3,D:4,E:5,O:6};
-const AUDIO={"aristotle": "3,9", "buddha": "4,8", "confucius": "4,2", "darwin": "4,1", "einstein": "4,2", "gutenberg": "3,8", "jesus": "5,3", "marx": "4,4", "muhammad": "4,7", "newton": "3,9"};
-let P=[],byId={},readAt={},activeG=new Set(),activeT=new Set(),list=[],cur=null,tf='todo',todoOpen=false;
-const read={has:id=>Object.prototype.hasOwnProperty.call(readAt,id),get size(){return Object.keys(readAt).filter(k=>byId[k]||!P.length).length}};
-try{const v=JSON.parse(localStorage.getItem('top100-read')||'{}');readAt=Array.isArray(v)?Object.fromEntries(v.map(k=>[k,0])):(v&&typeof v==='object'?v:{})}catch(e){}
-let ref=null,synced=false,writing=false,again=false;
-const local=()=>{try{localStorage.setItem('top100-read',JSON.stringify(readAt))}catch(e){}};
-function setSync(cls,txt){const s=$('#sync');s.className='sync '+cls;s.querySelector('span').textContent=txt}
-async function push(){
-  if(!ref)return;
-  if(writing){again=true;return}
-  writing=true;
-  try{await ref.set({read:{...readAt},updated:Date.now()});setSync('ok','Đã đồng bộ – iPhone và máy tính dùng chung danh sách này.')}
-  catch(e){if(e&&e.code==='invalid_argument'){ref=null;setSync('warn','Không lưu lên tài khoản được; danh sách chỉ lưu trên thiết bị này.')}else setSync('warn','Chưa đồng bộ được, sẽ thử lại ở lần đánh dấu sau.')}
-  writing=false;
-  if(again){again=false;push()}
-}
-let pt=null;
-const saveRead=()=>{local();refreshRead();clearTimeout(pt);pt=setTimeout(()=>{pt=null;push()},600)};
-function toggle(id,on){
-  if(on===undefined)on=!read.has(id);
-  if(on)readAt[id]=Date.now();else delete readAt[id];
-  saveRead();
-}
-async function startSync(){
-  const db=await (window.claude?.use?.('db')??Promise.resolve(null)).catch(()=>null);
-  const user=db&&await window.claude.use('user').catch(()=>null);
-  const uid=user&&await user.id().catch(()=>null);
-  if(!db||!uid){setSync('warn','Chỉ lưu trên thiết bị này (mở trang trong Claude khi đã đăng nhập để đồng bộ).');return}
-  ref=db.doc('data/users/'+uid+'/progress');
-  const timer=setTimeout(()=>{if(!synced)setSync('warn','Chưa kết nối được để đồng bộ; vẫn lưu tạm trên thiết bị này.')},10000);
-  ref.onSnapshot(snap=>{
-    if(snap.metadata.hasPendingWrites)return;
-    const d=snap.exists?snap.data():null;
-    const remote=d&&d.read&&typeof d.read==='object'?d.read:{};
-    if(!synced){
-      if(snap.metadata.fromCache)return;
-      synced=true;clearTimeout(timer);
-      let first=false;try{first=!localStorage.getItem('top100-synced');localStorage.setItem('top100-synced','1')}catch(e){}
-      const merged={...remote};
-      if(first)for(const[k,v]of Object.entries(readAt))if(!(k in merged))merged[k]=v;
-      readAt=merged;local();refreshRead();
-      if(Object.keys(merged).length!==Object.keys(remote).length)push();
-      else setSync('ok','Đã đồng bộ – iPhone và máy tính dùng chung danh sách này.');
-      return;
-    }
-    if(writing||pt)return;
-    readAt={...remote};local();refreshRead();
-  },()=>{clearTimeout(timer);ref=null;setSync('warn','Mất kết nối đồng bộ; danh sách đang lưu trên thiết bị này.')});
-}
-const col=p=>GROUPS[p.group][1];
-const yr=y=>y<0?`${-y} TCN`:String(y);
+        // Fetch image from Wikipedia API
+        async function fetchWikiImage(enName) {
+            try {
+                const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(enName)}&prop=pageimages&format=json&pithumbsize=300&origin=*`;
+                const response = await fetch(url);
+                const data = await response.json();
+                const pages = data.query.pages;
+                const pageId = Object.keys(pages)[0];
+                
+                if (pages[pageId].thumbnail && pages[pageId].thumbnail.source) {
+                    return pages[pageId].thumbnail.source;
+                }
+                return null;
+            } catch (error) {
+                console.error("Error fetching image for " + enName, error);
+                return null;
+            }
+        }
 
-function matches(p){
-  if(activeG.size&&!activeG.has(p.group))return false;
-  if(activeT.size&&!activeT.has(p.tier))return false;
-  const q=fold($('#q').value.trim());
-  if(!q)return true;
-  return fold([p.name,p.orig,p.short,p.place,p.tagline,p.why,p.field||'',GROUPS[p.group][0],p.key.join(' ')].join(' ')).includes(q);
-}
-function sorted(arr){
-  const m=$('#sort').value,a=[...arr];
-  if(m==='year')a.sort((x,y)=>x.year-y.year);
-  else if(m==='name')a.sort((x,y)=>x.short.localeCompare(y.short,'vi'));
-  else if(m==='min')a.sort((x,y)=>x.min-y.min||x.year-y.year);
-  else a.sort((x,y)=>tierRank[x.tier]-tierRank[y.tier]||x.year-y.year);
-  return a;
-}
-function renderStatic(){
-  const RK=P.filter(p=>p.tier!=='O');
-  const words=P.reduce((s,p)=>s+p.words,0),mins=P.reduce((s,p)=>s+p.min,0);
-  $('#figs').innerHTML=[[RK.length,'người xếp hạng'],['+'+(P.length-RK.length),'gương mặt bậc O'],[Math.round(words/1000)+' nghìn','chữ'],['~'+Math.round(mins/60)+' giờ','để đọc hết']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  $('#board').innerHTML=TIERS.map(([t,k,d])=>{
-    const ps=P.filter(p=>p.tier===t).sort((a,b)=>a.year-b.year);
-    return `<div class="tier${t==='O'?' o':''}"><div class="tl" style="background:var(--${k})">${esc(t)}<small>${esc(d)}<br>${ps.length} người</small></div><div class="coins">${ps.map(p=>`<button class="coin" data-id="${esc(p.id)}" style="--c:${col(p)}" title="${esc(p.name)} · ${esc(p.years)}${p.field?' · '+esc(p.field):''}"><i>${esc(p.mono)}</i><span>${esc(p.short)}</span></button>`).join('')}</div></div>`;
-  }).join('');
-  $('#legend').innerHTML=Object.entries(GROUPS).map(([g,[n,c]])=>`<button class="chip" data-g="${g}" aria-pressed="false" style="--c:${c}"><i></i>${esc(n)} <b>${P.filter(p=>p.group===g).length}</b></button>`).join('');
-  $('#tiers').innerHTML=TIERS.map(([t])=>`<button class="chip" data-t="${esc(t)}" aria-pressed="false">Bậc ${esc(t)}</button>`).join('');
-  const DESC={S:'Thay đổi nền tảng của cả một nền văn minh, ảnh hưởng tới hàng tỷ người qua hàng nghìn năm.',A:'Định hình một lĩnh vực hoặc một khu vực rộng lớn qua nhiều thế kỷ; thiếu họ, lịch sử rẽ hướng khác.',B:'Biến đổi tận gốc cả một lĩnh vực hay một quốc gia lớn, tác động còn thấy rõ đến hôm nay.',C:'Đặt nền móng sâu cho một ngành, một tư tưởng hay một vùng đất; dấu ấn kéo dài nhiều thế hệ.',D:'Người định hình một thời đại hoặc một bước ngoặt, nhưng phạm vi hoặc độ bền hẹp hơn các bậc trên.',E:'Biểu tượng văn hóa hoặc người mở đường có tầm vóc thế giới, ảnh hưởng chủ yếu qua cảm hứng và văn hóa.',O:'Không xếp hạng. Mỗi người đại diện cho một ngành mà top 100 chưa có: ngôn ngữ, điều dưỡng, dịch tễ, ADN, lượng tử, máy tính, vũ trụ, giáo dục, môi trường, luật quốc tế, kiến trúc, kinh doanh, thể thao, điện ảnh, âm nhạc đại chúng, thời trang, ẩm thực, manga.'};
-  $('#scale').innerHTML=TIERS.map(([t,k])=>`<div><b style="background:var(--${k})">${esc(t)}</b><p><strong>${P.filter(p=>p.tier===t).length} người.</strong> ${esc(DESC[t])}</p></div>`).join('');
-  const counts=ERAS.map(([n,a,b])=>RK.filter(p=>p.year>=a&&p.year<b));
-  const max=Math.max(...counts.map(c=>c.length));
-  const after=RK.filter(p=>p.year>=1450).length;
-  $('#eraSub').textContent=`Tính trên ${RK.length} người được xếp hạng (không gồm bậc O): ${after} người sinh sau năm 1450, khi máy in, khoa học thực nghiệm và hàng hải toàn cầu làm ý tưởng lan nhanh hơn bao giờ hết. Riêng bậc S chia đôi: ${P.filter(p=>p.tier==='S'&&p.year<600).length} người thuộc thời các nhà sáng lập tôn giáo và triết học trước năm 600, ${P.filter(p=>p.tier==='S'&&p.year>=600).length} người từ Gutenberg trở đi.`;
-  $('#eraKey').innerHTML=Object.values(GROUPS).map(([n,c])=>`<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:${c}"></i>${esc(n)}</span>`).join('');
-  $('#eras').innerHTML=ERAS.map(([n],i)=>{
-    const g=Object.keys(GROUPS).map(k=>[k,counts[i].filter(p=>p.group===k).length]).filter(x=>x[1]);
-    return `<div class="era"><span>${esc(n)}</span><div class="bar" style="width:${(counts[i].length/max*100).toFixed(1)}%" title="${g.map(([k,v])=>esc(GROUPS[k][0])+': '+v).join(', ')}">${g.map(([k,v])=>`<i style="--c:${GROUPS[k][1]};width:${(v/counts[i].length*100).toFixed(2)}%"></i>`).join('')}</div><b>${counts[i].length}</b></div>`;
-  }).join('');
-}
-function render(){
-  list=sorted(P.filter(matches));
-  const ok=new Set(list.map(p=>p.id));
-  document.querySelectorAll('.coin').forEach(c=>{c.classList.toggle('dim',!ok.has(c.dataset.id));c.classList.toggle('read',read.has(c.dataset.id))});
-  $('#count').textContent=`${list.length} người · đã đọc ${read.size}/${P.length}`;
-  $('#grid').innerHTML=list.length?list.map(p=>`<button class="card" data-id="${esc(p.id)}" style="--c:${col(p)}"><span class="m">${esc(p.mono)}</span><h3>${esc(p.name)}</h3><span class="meta">${esc(p.years)} · ${esc(p.field||GROUPS[p.group][0])}</span><p>${esc(p.tagline)}</p><span class="foot"><span class="tg ${tk(p.tier)}">${esc(p.tier)}</span>${p.min} phút đọc${AUDIO[p.id]?' · có bản nghe':''}${read.has(p.id)?' · <span class="done">✓ đã đọc</span>':''}</span></button>`).join(''):'<p class="empty">Không có ai khớp bộ lọc. Thử bỏ bớt lựa chọn hoặc đổi từ khóa.</p>';
-}
-function open(id){
-  const p=byId[id];if(!p)return;
-  cur=p;
-  const ord=list.some(x=>x.id===id)?list:sorted(P);
-  const i=ord.findIndex(x=>x.id===id),pv=ord[(i-1+ord.length)%ord.length],nx=ord[(i+1)%ord.length];
-  $('#rCrumb').textContent=`${GROUPS[p.group][0]} · ${i+1}/${ord.length}`;
-  $('#prev').dataset.id=pv.id;$('#next').dataset.id=nx.id;
-  $('#art').style.setProperty('--c',col(p));
-  $('#art').innerHTML=`<div class="rhead"><span class="m">${esc(p.mono)}</span><div><h1 id="rName">${esc(p.name)}</h1>${p.orig!==p.name?`<div class="orig">${esc(p.orig)}</div>`:''}</div></div>
-  <div class="facts"><span><span class="tg ${tk(p.tier)}">${esc(p.tier)}</span></span><span>Năm: <b>${esc(p.years)}</b></span><span>Nơi: <b>${esc(p.place)}</b></span><span>Lĩnh vực: <b>${esc(GROUPS[p.group][0])}</b></span>${p.field?`<span>Ngành đại diện: <b>${esc(p.field)}</b></span>`:''}<span><b>${p.min} phút</b> đọc</span></div>
-  <p class="tag">${esc(p.tagline)}</p>
-  ${AUDIO[p.id]?`<div class="listen"><h4>Nghe bài đọc · giọng Thiện Minh (VieNeu-TTS) · ${AUDIO[p.id]} phút</h4><audio controls preload="none" src="audio/${esc(p.id)}.mp3"></audio></div>`:''}
-  ${p.wiki?`<p class="wk"><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.wiki)}" target="_blank" rel="noopener">Xem ảnh và tư liệu trên Wikipedia ↗</a></p>`:''}
-  <div class="why"><h4>${p.tier==='O'?'Vì sao được chọn cho bậc O':'Vì sao xếp bậc '+esc(p.tier)}</h4><p>${esc(p.why)}</p></div>
-  <div class="keys"><h4>Ba điều cần nhớ</h4><ul>${p.key.map(k=>`<li>${esc(k)}</li>`).join('')}</ul></div>
-  <div class="tline"><h4>Dấu mốc</h4><ol>${p.timeline.map(([a,b])=>`<li><time>${esc(a)}</time><span>${esc(b)}</span></li>`).join('')}</ol></div>
-  <div class="body">${p.sections.map(s=>`<h2>${esc(s.h)}</h2>${s.p.map(x=>`<p>${esc(x)}</p>`).join('')}`).join('')}</div>
-  <div class="markbig"><button class="mark" id="aMark"></button></div>
-  <div class="pn"><button class="btn" data-go="${esc(pv.id)}"><small>‹ Trước</small>${esc(pv.name)}</button><button class="btn" data-go="${esc(nx.id)}" style="text-align:right"><small>Tiếp ›</small>${esc(nx.name)}</button></div>`;
-  markBtns();
-  const r=$('#reader');r.classList.add('open');r.scrollTop=0;document.body.style.overflow='hidden';
-  document.title=p.short+' – 100 Người Ảnh Hưởng Nhất';
-  $('#close').focus({preventScroll:true});
-}
-function close(){
-  $('#reader').classList.remove('open');document.body.style.overflow='';cur=null;document.title='100 Người Ảnh Hưởng Nhất';
-}
-function route(){
-  const id=decodeURIComponent(location.hash.slice(1));
-  if(id==='reading-list'){if(cur)close();openTodo();return}
-  if(todoOpen)closeTodo();
-  if(id&&byId[id])open(id);else if(cur)close();
-}
-function markBtns(){
-  if(!cur)return;const on=read.has(cur.id);
-  for(const b of [$('#rMark'),$('#aMark')]){if(!b)continue;b.classList.toggle('on',on);b.textContent=on?'✓ Đã đọc':'Đánh dấu đã đọc';b.setAttribute('aria-pressed',on)}
-}
-function refreshRead(){
-  const n=read.size,tot=P.length||120;
-  document.querySelectorAll('.rc').forEach(e=>e.textContent=n+'/'+tot);
-  if(P.length){render();markBtns();if(todoOpen)renderTodo()}
-}
-function openTodo(){todoOpen=true;renderTodo();$('#todo').classList.add('open');document.body.style.overflow='hidden';$('#tClose').focus({preventScroll:true})}
-function closeTodo(){todoOpen=false;$('#todo').classList.remove('open');document.body.style.overflow=''}
-function renderTodo(){
-  const ord=[...P].sort((a,b)=>tierRank[a.tier]-tierRank[b.tier]||a.year-b.year);
-  const done=ord.filter(p=>read.has(p.id)),left=ord.filter(p=>!read.has(p.id));
-  $('#tBig').textContent=done.length+'/'+ord.length;
-  $('#tBar').innerHTML=TIERS.map(([t,k])=>{const c=done.filter(p=>p.tier===t).length;return c?`<i style="--c:var(--${k});width:${(c/ord.length*100).toFixed(2)}%" title="Bậc ${t}: ${c}"></i>`:''}).join('');
-  const mins=left.reduce((s,p)=>s+p.min,0);
-  $('#tSmall').textContent=left.length?`Còn ${left.length} bài, khoảng ${mins>=60?Math.floor(mins/60)+' giờ '+(mins%60)+' phút':mins+' phút'} đọc.`:'Bạn đã đọc hết cả 120 bài.';
-  const nx=left[0];
-  $('#nextup').innerHTML=nx?`<small>Đọc tiếp theo thứ tự bậc</small><button class="btn" data-go="${esc(nx.id)}">Mở bài</button><strong>${esc(nx.name)} · bậc ${esc(nx.tier)} · ${nx.min} phút</strong>`:'<strong>Hoàn thành! Chọn "Đã đọc" để xem lại danh sách.</strong>';
-  const show=p=>tf==='all'||(tf==='done')===read.has(p.id);
-  const fmt=ts=>ts?new Date(ts).toLocaleDateString('vi-VN'):'';
-  $('#tList').innerHTML=TIERS.map(([t,k,d])=>{
-    const ps=ord.filter(p=>p.tier===t),c=ps.filter(p=>read.has(p.id)).length,vis=ps.filter(show);
-    if(!vis.length)return '';
-    return `<div class="tgroup"><div class="tgh"><span class="tg ${k}">${esc(t)}</span><div class="pbar"><i style="--c:var(--${k});width:${(c/ps.length*100).toFixed(1)}%"></i></div><span>${c}/${ps.length}</span></div>${vis.map(p=>{const on=read.has(p.id);return `<div class="row${on?' done':''}"><input type="checkbox" id="ck-${esc(p.id)}" data-ck="${esc(p.id)}"${on?' checked':''} aria-label="Đã đọc ${esc(p.name)}"><label for="ck-${esc(p.id)}"><b>${esc(p.name)}</b><span>${esc(p.field||GROUPS[p.group][0])} · ${p.min} phút${on&&readAt[p.id]?' · đọc ngày '+esc(fmt(readAt[p.id])):''}</span></label><button class="btn" data-go="${esc(p.id)}">Đọc</button></div>`}).join('')}</div>`;
-  }).join('')||`<p class="empty">${tf==='done'?'Chưa đánh dấu bài nào. Mở một bài và bấm "Đánh dấu đã đọc".':'Không còn bài nào chưa đọc.'}</p>`;
-}
-const go=id=>{if(location.hash.slice(1)===id)route();else location.hash=id};
-document.addEventListener('click',e=>{
-  if(e.target.closest('[data-list]')){go('reading-list');return}
-  const f=e.target.closest('[data-f]');
-  if(f){tf=f.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b===f));renderTodo();return}
-  const c=e.target.closest('.coin,.card,[data-go]');
-  if(c){go(c.dataset.id||c.dataset.go);return}
-  const g=e.target.closest('[data-g]');
-  if(g){const k=g.dataset.g;activeG.has(k)?activeG.delete(k):activeG.add(k);g.setAttribute('aria-pressed',activeG.has(k));render();return}
-  const t=e.target.closest('[data-t]');
-  if(t){const k=t.dataset.t;activeT.has(k)?activeT.delete(k):activeT.add(k);t.setAttribute('aria-pressed',activeT.has(k));render()}
-});
-$('#prev').addEventListener('click',e=>go(e.currentTarget.dataset.id));
-$('#next').addEventListener('click',e=>go(e.currentTarget.dataset.id));
-$('#close').addEventListener('click',()=>{const id=cur&&cur.id;history.replaceState(null,'',location.pathname+location.search);close();render();const el=id&&document.querySelector(`.card[data-id="${id}"]`);if(el)el.focus()});
-$('#rMark').addEventListener('click',()=>cur&&toggle(cur.id));
-$('#reader').addEventListener('click',e=>{if(e.target.id==='aMark'&&cur)toggle(cur.id)});
-$('#tList').addEventListener('change',e=>{const id=e.target.dataset.ck;if(id)toggle(id,e.target.checked)});
-$('#tClose').addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search);closeTodo()});
-$('#q').addEventListener('input',render);
-$('#sort').addEventListener('change',render);
-document.addEventListener('keydown',e=>{
-  if(todoOpen&&!cur&&e.key==='Escape'){$('#tClose').click();return}
-  if(!cur)return;
-  if(e.key==='Escape')$('#close').click();
-  else if(e.key==='ArrowRight'&&e.target.tagName!=='INPUT')go($('#next').dataset.id);
-  else if(e.key==='ArrowLeft'&&e.target.tagName!=='INPUT')go($('#prev').dataset.id);
-});
-$('#reader').addEventListener('scroll',e=>{
-  const r=e.currentTarget,f=r.scrollTop/Math.max(1,r.scrollHeight-r.clientHeight);
-  $('#prog').style.width=(f*100).toFixed(1)+'%';
-});
-window.addEventListener('hashchange',route);
-fetch('people.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
-  P=d;P.forEach(p=>byId[p.id]=p);renderStatic();render();refreshRead();route();startSync();
-}).catch(err=>{$('#board').innerHTML=`<p style="padding:24px;color:#e8e7ee">Không tải được dữ liệu (${esc(err.message)}). Hãy tải lại trang.</p>`});
-}
-</script>
+        // Intersection Observer to lazy load Wikipedia images
+        function setupIntersectionObserver() {
+            const imageContainers = document.querySelectorAll('.shimmer');
+            
+            const observerOptions = {
+                root: null,
+                rootMargin: '50px',
+                threshold: 0.1
+            };
+
+            const imageObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(async entry => {
+                    if (entry.isIntersecting) {
+                        const container = entry.target;
+                        const enName = container.getAttribute('data-enname');
+                        const fallback = container.getAttribute('data-fallback');
+                        const img = container.querySelector('img');
+
+                        // Stop observing once we start loading for this element
+                        observer.unobserve(container);
+
+                        const wikiImageUrl = await fetchWikiImage(enName);
+                        
+                        // Set the source to wiki image or fallback
+                        img.src = wikiImageUrl || fallback;
+                        
+                        img.onload = () => {
+                            img.classList.remove('hidden');
+                            // Slight delay for smooth fade in
+                            setTimeout(() => {
+                                img.classList.remove('opacity-0');
+                                container.classList.remove('shimmer');
+                            }, 50);
+                        };
+                        
+                        img.onerror = () => {
+                            img.src = fallback;
+                            img.classList.remove('hidden');
+                            setTimeout(() => {
+                                img.classList.remove('opacity-0');
+                                container.classList.remove('shimmer');
+                            }, 50);
+                        };
+                    }
+                });
+            }, observerOptions);
+
+            imageContainers.forEach(container => {
+                imageObserver.observe(container);
+            });
+        }
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCards();
+            setupIntersectionObserver();
+        });
+
+    </script>
 </body>
 </html>
