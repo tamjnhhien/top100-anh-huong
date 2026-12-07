@@ -319,15 +319,17 @@
         items = people.map((p,i) => {
             const d = map[ALIAS[norm(p.enName)] || norm(p.enName)] || null;
             if (d) used.add(d.id);
+            // rank > 100 = người ngoài danh sách Hart được thêm vào mảng people: bậc O giữ O, còn lại là P
+            const t = d && (p.rank > 100 ? (d.tier === 'O' ? 'O' : 'P') : d.tier);
             const el = cards[i];
             const body = el.querySelector('.p-5');
             const meta = document.createElement('div');
             meta.className = 'mt-3 flex items-center gap-2 text-xs text-gray-400';
-            meta.innerHTML = tierBadge(d && d.tier) + (d ? `<span>${esc(d.years)}</span><span class="ml-auto">${d.min} phút đọc</span>` : '');
+            meta.innerHTML = tierBadge(t) + (t==='P' ? `<span>gốc ${d.tier}</span>` : '') + (d ? `<span>${esc(d.years)}</span><span class="ml-auto">${d.min} phút đọc</span>` : '');
             body.appendChild(meta);
             if (d) { el.classList.add('cursor-pointer'); el.addEventListener('click', () => location.hash = d.id); byId[d.id] = d; }
             else el.classList.add('opacity-60');
-            return {p, d, el, t: d && d.tier};
+            return {p, d, el, t};
         });
         // Người của trang nhưng không có trong danh sách Hart: bậc O giữ O, còn lại vào nhóm P
         data.filter(d => !used.has(d.id)).forEach((d,i) => {
